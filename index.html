@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TP Flutter – Catalogue de Recettes & SQFLite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fafafa 100%);
+      min-height: 100vh;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(147, 197, 253, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 
+        0 8px 32px rgba(59, 130, 246, 0.1),
+        0 1px 0 rgba(255, 255, 255, 0.4) inset;
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 
+        0 20px 40px rgba(59, 130, 246, 0.15),
+        0 1px 0 rgba(255, 255, 255, 0.5) inset;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .glass-header {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.8) 0%, rgba(147, 197, 253, 0.9) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-code {
+      background: rgba(30, 41, 59, 0.95);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+      box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.3) inset,
+        0 1px 0 rgba(255, 255, 255, 0.05) inset;
+    }
+
+    .glass-accent {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 197, 253, 0.2) 100%);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .step-number {
+      background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .floating-element {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .text-shadow {
+      text-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .soft-shadow {
+      box-shadow: 
+        0 10px 25px -5px rgba(59, 130, 246, 0.1),
+        0 10px 10px -5px rgba(59, 130, 246, 0.04);
+    }
+  </style>
+</head>
+<body class="text-gray-700 antialiased relative">
+
+  <!-- Header avec effet glassmorphism -->
+  <header class="glass-header text-white shadow-2xl relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-blue-600/30 animate-pulse"></div>
+    <div class="container mx-auto px-8 py-12 relative z-10">
+      <div class="flex items-center space-x-6">
+        <div class="w-16 h-16 glass-card rounded-2xl flex items-center justify-center floating-element">
+          <span class="text-3xl">📱</span>
+        </div>
+        <div>
+          <h1 class="text-5xl font-bold tracking-tight text-shadow">TP Flutter</h1>
+          <p class="text-2xl opacity-90 mt-2 font-light">Catalogue de Recettes & SQFLite</p>
+        </div>
+      </div>
+      <div class="mt-8 flex items-center space-x-8 text-white/90">
+        <span class="flex items-center space-x-3 glass-card px-4 py-2 rounded-xl">
+          <span class="text-xl">⏱️</span>
+          <span class="font-medium">Durée : 2h</span>
+        </span>
+        <span class="flex items-center space-x-3 glass-card px-4 py-2 rounded-xl">
+          <span class="text-xl">👤</span>
+          <span class="font-medium">Travail individuel</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-8 py-16 space-y-20 relative z-10">
+
+    <!-- Objectifs -->
+    <section class="glass-card rounded-3xl p-10 soft-shadow">
+      <div class="flex items-center space-x-4 mb-8">
+        <div class="w-14 h-14 glass-accent rounded-2xl flex items-center justify-center floating-element">
+          <span class="text-2xl">🎯</span>
+        </div>
+        <h2 class="text-4xl font-bold text-gray-800 text-shadow">Objectifs du TP</h2>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-10">
+        <div>
+          <ul class="space-y-5">
+            <li class="flex items-start space-x-4">
+              <span class="step-number w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold mt-1">1</span>
+              <span class="text-lg leading-relaxed">Revoir les bases de Flutter : widgets, ListView, Map, composants réutilisables</span>
+            </li>
+            <li class="flex items-start space-x-4">
+              <span class="step-number w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold mt-1">2</span>
+              <span class="text-lg leading-relaxed">Créer une application de catalogue de recettes (liste, ajout, suppression)</span>
+            </li>
+            <li class="flex items-start space-x-4">
+              <span class="step-number w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold mt-1">3</span>
+              <span class="text-lg leading-relaxed">Découvrir et intégrer SQFLite pour la persistance locale</span>
+            </li>
+          </ul>
+        </div>
+        <div class="glass-accent p-8 rounded-2xl">
+          <h3 class="font-semibold mb-6 text-gray-800 text-xl">Structure du TP</h3>
+          <ol class="space-y-4">
+            <li class="flex items-center space-x-3">
+              <span class="w-3 h-3 bg-blue-400 rounded-full"></span>
+              <span class="text-lg">Mise en place du projet</span>
+            </li>
+            <li class="flex items-center space-x-3">
+              <span class="w-3 h-3 bg-blue-500 rounded-full"></span>
+              <span class="text-lg">Affichage et gestion du catalogue</span>
+            </li>
+            <li class="flex items-center space-x-3">
+              <span class="w-3 h-3 bg-blue-600 rounded-full"></span>
+              <span class="text-lg">Stockage local avec SQFLite</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partie 1 -->
+    <section class="glass-card rounded-3xl p-10 soft-shadow">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center space-x-4">
+          <span class="text-4xl floating-element">⚙️</span>
+          <h2 class="text-4xl font-bold text-gray-800 text-shadow">1. Mise en place du projet</h2>
+        </div>
+        <span class="glass-accent text-blue-700 px-4 py-2 rounded-full font-medium">15 min</span>
+      </div>
+      
+      <div class="space-y-8">
+        <div class="flex items-start space-x-6">
+          <span class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">1</span>
+          <div class="flex-1">
+            <p class="font-semibold mb-4 text-xl text-gray-800">Créer le projet Flutter</p>
+            <pre class="glass-code text-green-300 p-6 rounded-2xl text-sm overflow-x-auto font-mono"><code>flutter create tp_recettes_sqflite</code></pre>
+          </div>
+        </div>
+
+        <div class="flex items-start space-x-6">
+          <span class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">2</span>
+          <p class="flex-1 text-lg text-gray-700 mt-2">Ouvrir dans votre IDE et lancer un émulateur ou connecter un device</p>
+        </div>
+
+        <div class="flex items-start space-x-6">
+          <span class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">3</span>
+          <div class="flex-1">
+            <p class="font-semibold mb-4 text-xl text-gray-800">Ajouter les dépendances</p>
+            <pre class="glass-code text-blue-300 p-6 rounded-2xl text-sm overflow-x-auto font-mono"><code>dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.2.5
+  path_provider: ^2.0.16</code></pre>
+          </div>
+        </div>
+
+        <div class="flex items-start space-x-6">
+          <span class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">4</span>
+          <div class="flex-1">
+            <p class="mb-4 text-lg text-gray-700">Exécuter pour installer les packages</p>
+            <pre class="glass-code text-yellow-300 p-6 rounded-2xl text-sm overflow-x-auto font-mono"><code>flutter pub get</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partie 2 -->
+    <section class="glass-card rounded-3xl p-10 soft-shadow">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center space-x-4">
+          <span class="text-4xl floating-element">🎨</span>
+          <h2 class="text-4xl font-bold text-gray-800 text-shadow">2. Catalogue de recettes</h2>
+        </div>
+        <span class="glass-accent text-orange-700 px-4 py-2 rounded-full font-medium">45 min</span>
+      </div>
+
+      <div class="grid xl:grid-cols-2 gap-12">
+        <div class="space-y-8">
+          <div>
+            <h3 class="text-2xl font-semibold mb-6 flex items-center space-x-3 text-gray-800">
+              <span>📋</span>
+              <span>2.1. Modèle de données</span>
+            </h3>
+            <pre class="glass-code text-purple-300 p-6 rounded-2xl text-xs overflow-x-auto font-mono leading-relaxed"><code>class Recipe {
+  final int? id;
+  final String title;
+  final String description;
+
+  Recipe({this.id, required this.title, required this.description});
+
+  factory Recipe.fromMap(Map<String, dynamic> m) => Recipe(
+    id: m['id'] as int?,
+    title: m['title'] as String,
+    description: m['description'] as String,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'id': id, 'title': title, 'description': description,
+  };
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="space-y-8">
+          <div>
+            <h3 class="text-2xl font-semibold mb-6 flex items-center space-x-3 text-gray-800">
+              <span>🧩</span>
+              <span>2.2. Composant réutilisable</span>
+            </h3>
+            <pre class="glass-code text-pink-300 p-6 rounded-2xl text-xs overflow-x-auto font-mono leading-relaxed"><code>class RecipeCard extends StatelessWidget {
+  final Recipe recipe;
+  final VoidCallback onDelete;
+
+  const RecipeCard({Key? key, required this.recipe, required this.onDelete}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      child: ListTile(
+        title: Text(recipe.title, style: TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(recipe.description, maxLines: 2),
+        trailing: IconButton(
+          icon: Icon(Icons.delete, color: Colors.redAccent),
+          onPressed: onDelete,
+        ),
+      ),
+    );
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partie 3 -->
+    <section class="glass-card rounded-3xl p-10 soft-shadow">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center space-x-4">
+          <span class="text-4xl floating-element">💾</span>
+          <h2 class="text-4xl font-bold text-gray-800 text-shadow">3. Stockage avec SQFLite</h2>
+        </div>
+        <span class="glass-accent text-purple-700 px-4 py-2 rounded-full font-medium">1h</span>
+      </div>
+
+      <div class="glass-accent p-8 rounded-2xl mb-10 border-l-4 border-blue-400">
+        <h3 class="font-semibold text-2xl mb-6 flex items-center space-x-3 text-gray-800">
+          <span>🎯</span>
+          <span>Exercice à réaliser</span>
+        </h3>
+        <p class="mb-6 text-lg text-gray-700">Adaptez l'app pour que les recettes persistent entre les lancements :</p>
+        <ul class="space-y-4">
+          <li class="flex items-center space-x-3">
+            <span class="w-3 h-3 bg-blue-400 rounded-full"></span>
+            <span class="text-lg">Créer un helper SQFLite avec méthodes CRUD</span>
+          </li>
+          <li class="flex items-center space-x-3">
+            <span class="w-3 h-3 bg-blue-500 rounded-full"></span>
+            <span class="text-lg">Charger les recettes en initState()</span>
+          </li>
+          <li class="flex items-center space-x-3">
+            <span class="w-3 h-3 bg-blue-600 rounded-full"></span>
+            <span class="text-lg">Sauvegarder automatiquement les ajouts/suppressions</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grid xl:grid-cols-2 gap-12">
+        <div>
+          <h4 class="font-semibold mb-6 text-2xl text-gray-800">DatabaseHelper</h4>
+          <pre class="glass-code text-cyan-300 p-6 rounded-2xl text-xs overflow-x-auto font-mono leading-relaxed"><code>class DatabaseHelper {
+  static final _instance = DatabaseHelper._();
+  factory DatabaseHelper() => _instance;
+  DatabaseHelper._();
+
+  static Database? _db;
+  Future<Database> get db async {
+    if (_db != null) return _db!;
+    final path = join(await getDatabasesPath(), 'recipes.db');
+    _db = await openDatabase(path, version: 1, onCreate: (db, v) {
+      db.execute('''CREATE TABLE recipes(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT, description TEXT)''');
+    });
+    return _db!;
+  }
+
+  Future<List<Recipe>> getAll() async {
+    final database = await db;
+    final rows = await database.query('recipes');
+    return rows.map((m) => Recipe.fromMap(m)).toList();
+  }
+
+  Future<int> insert(Recipe r) async {
+    return (await db).insert('recipes', r.toMap());
+  }
+
+  Future<int> delete(int id) async {
+    return (await db).delete('recipes', where: 'id = ?', whereArgs: [id]);
+  }
+}</code></pre>
+        </div>
+        
+        <div>
+          <h4 class="font-semibold mb-6 text-2xl text-gray-800">Intégration</h4>
+          <pre class="glass-code text-green-300 p-6 rounded-2xl text-xs overflow-x-auto font-mono leading-relaxed"><code>@override
+void initState() {
+  super.initState();
+  DatabaseHelper().getAll().then((list) {
+    setState(() => _recipes = list);
+  });
+}
+
+void _addRecipe() async {
+  final t = _titleCtrl.text.trim();
+  final d = _descCtrl.text.trim();
+  if (t.isEmpty || d.isEmpty) return;
+  
+  final recipe = Recipe(title: t, description: d);
+  await DatabaseHelper().insert(recipe);
+  
+  setState(() {
+    _recipes.add(recipe);
+    _titleCtrl.clear();
+    _descCtrl.clear();
+  });
+}
+
+void _deleteRecipe(Recipe r) async {
+  if (r.id != null) {
+    await DatabaseHelper().delete(r.id!);
+  }
+  setState(() => _recipes.remove(r));
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="glass-header text-white py-10 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-blue-700/30"></div>
+    <div class="container mx-auto px-8 text-center relative z-10">
+      <p class="text-white/90 text-lg">TP Flutter – réalisé par votre formateur • © 2025</p>
+    </div>
+  </footer>
+
+</body>
+</html>
